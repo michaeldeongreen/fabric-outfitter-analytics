@@ -1,0 +1,5 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/platform/platformProperties.json",
+  "metadata": {"type": "Dataflow", "displayName": "Reservations"},
+  "config": {"version": "2.0", "logicalId": "3e2d8445-4874-4deb-8d25-5792e184ca08"}
+}

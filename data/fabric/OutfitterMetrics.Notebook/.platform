@@ -1,0 +1,5 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/platform/platformProperties.json",
+  "metadata": {"type": "Notebook", "displayName": "OutfitterMetrics"},
+  "config": {"version": "2.0", "logicalId": "88691058-dbfd-449c-b234-df00de3b05ea"}
+}

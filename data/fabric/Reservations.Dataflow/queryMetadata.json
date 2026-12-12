@@ -1,0 +1,7 @@
+{
+  "formatVersion": "202502",
+  "name": "Reservations",
+  "queriesMetadata": {
+    "reservations": {"queryId": "9ecc3b84-6272-4d93-a7e2-f672a9cbee83", "queryName": "reservations", "loadEnabled": true}
+  }
+}

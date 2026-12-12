@@ -1,0 +1,41 @@
+name: Package Fabric release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Exact data-v release tag
+        required: true
+        type: string
+      sha:
+        description: Full release commit SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify release and package tracked Fabric source
+        env:
+          TAG: ${{ inputs.tag }}
+          SHA: ${{ inputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ $TAG =~ ^data-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          [[ $SHA =~ ^[0-9a-f]{40}$ ]]
+          [[ $(git rev-parse --verify "refs/tags/$TAG^{commit}") == "$SHA" ]]
+          git merge-base --is-ancestor "$SHA" HEAD
+          git archive --format=zip --output=fabric-source.zip "$SHA" data/fabric
+          echo "Packaged $TAG at $SHA. Deployment is disabled."
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fabric-source
+          path: fabric-source.zip
+          if-no-files-found: error

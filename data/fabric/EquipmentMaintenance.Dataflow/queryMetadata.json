@@ -1,0 +1,7 @@
+{
+  "formatVersion": "202502",
+  "name": "EquipmentMaintenance",
+  "queriesMetadata": {
+    "equipment_maintenance": {"queryId": "26dd1777-9b93-4973-80d5-5cf0ff03eb82", "queryName": "equipment_maintenance", "loadEnabled": true}
+  }
+}

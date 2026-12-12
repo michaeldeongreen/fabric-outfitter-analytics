@@ -1,0 +1,64 @@
+name: Tag Fabric release
+on:
+  pull_request_target:
+    types: [closed]
+    branches: [main]
+permissions: {}
+jobs:
+  tag:
+    if: github.event.pull_request.merged
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Tag qualifying merged change
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          pr=$(jq -er '.number' "$GITHUB_EVENT_PATH")
+          sha=$(jq -er '.pull_request.merge_commit_sha' "$GITHUB_EVENT_PATH")
+          [[ $sha =~ ^[0-9a-f]{40}$ ]]
+          mapfile -t bumps < <(jq -r '.pull_request.labels[].name | select(. == "major" or . == "minor" or . == "patch")' "$GITHUB_EVENT_PATH")
+          if (( ${#bumps[@]} != 1 )); then
+            echo 'Skipping: exactly one release label is required.'
+            exit 0
+          fi
+          files=$(gh api --paginate "repos/$GH_REPO/pulls/$pr/files" --jq '.[] | .filename, (.previous_filename // empty)')
+          if ! grep -q '^data/fabric/' <<< "$files"; then
+            echo 'Skipping: no Fabric source change.'
+            exit 0
+          fi
+          if [[ $(gh api "repos/$GH_REPO/compare/$sha...main" --jq .status) != @(ahead|identical) ]]; then
+            echo 'Release commit is not on main.' >&2
+            exit 1
+          fi
+          for attempt in 1 2 3; do
+            refs=$(gh api --paginate "repos/$GH_REPO/git/matching-refs/tags/data-v" --jq '.[] | [.ref, .object.sha] | @tsv')
+            versions=$(awk -v sha="$sha" '$1 ~ /^refs\/tags\/data-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/ { if ($2 == sha) found = 1; print substr($1, 17) } END { if (found) print "existing" }' <<< "$refs")
+            if grep -qx existing <<< "$versions"; then
+              echo 'Release commit already tagged.'
+              exit 0
+            fi
+            latest=$(sort -V <<< "$versions" | tail -n1)
+            if [[ -z $latest ]]; then
+              version=0.1.0
+            else
+              IFS=. read -r major minor patch <<< "$latest"
+              case ${bumps[0]} in
+                major) version="$((major + 1)).0.0" ;;
+                minor) version="$major.$((minor + 1)).0" ;;
+                patch) version="$major.$minor.$((patch + 1))" ;;
+              esac
+            fi
+            if gh api --method POST "repos/$GH_REPO/git/refs" \
+                -f ref="refs/tags/data-v$version" -f sha="$sha" --jq .ref; then
+              exit 0
+            fi
+            sleep "$attempt"
+          done
+          echo 'Could not create the release tag.' >&2
+          exit 1

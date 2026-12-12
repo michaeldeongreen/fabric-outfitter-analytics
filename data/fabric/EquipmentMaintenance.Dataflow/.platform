@@ -1,0 +1,5 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/platform/platformProperties.json",
+  "metadata": {"type": "Dataflow", "displayName": "EquipmentMaintenance"},
+  "config": {"version": "2.0", "logicalId": "d4056818-80b9-4a94-bf87-ef9651e9798c"}
+}

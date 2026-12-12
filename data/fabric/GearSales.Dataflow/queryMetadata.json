@@ -1,0 +1,7 @@
+{
+  "formatVersion": "202502",
+  "name": "GearSales",
+  "queriesMetadata": {
+    "gear_sales": {"queryId": "0a004482-cc26-47fa-a6a7-0acc6718b536", "queryName": "gear_sales", "loadEnabled": true}
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/platform/platformProperties.json",
+  "metadata": {"type": "Lakehouse", "displayName": "OutfitterLakehouse"},
+  "config": {"version": "2.0", "logicalId": "c89e23e6-74d9-4d08-8a2c-f8a018c317c5"}
+}

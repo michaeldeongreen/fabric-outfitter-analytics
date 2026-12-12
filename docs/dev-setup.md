@@ -1,10 +1,12 @@
 # Configure Dev
 
-1. Use a capacity-backed, empty demo workspace. Follow
+1. Use a capacity-backed Dev workspace. If repurposing a populated workspace,
+   verify recovery of the current items and data and review the impact of
+   replacing them before disconnecting its existing Git integration. Follow
    [Fabric Git integration](https://learn.microsoft.com/en-us/fabric/cicd/git-integration/git-get-started)
-   to connect GitHub, `develop`, and `/data/fabric`. Initialize from Git, not
-   from workspace content. Create the repo-scoped credential in Fabric only;
-   do not enter the PAT into Actions.
+   to connect GitHub, `develop`, and `/data/fabric`. Initialize from Git only
+   after approving any replacement; never initialize from workspace content.
+   Store the repo-scoped credential in Fabric, not in Actions.
 2. In each Gen2 dataflow, set the destination to its table in
    `OutfitterLakehouse`, with **replace** semantics. Save and refresh. The
    checked-in definitions deliberately omit live connections. Never commit

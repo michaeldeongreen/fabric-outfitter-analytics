@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/platform/platformProperties.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
   "metadata": {"type": "Dataflow", "displayName": "GearSales"},
   "config": {"version": "2.0", "logicalId": "ca15e896-3650-4dff-b3d8-52ced537f1a7"}
 }

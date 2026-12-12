@@ -7,17 +7,20 @@
    to connect GitHub, `develop`, and `/data/fabric`. Initialize from Git only
    after approving any replacement; never initialize from workspace content.
    Store the repo-scoped credential in Fabric, not in Actions.
-2. In each Gen2 dataflow, set the destination to its table in
-   `OutfitterLakehouse`, with **replace** semantics. Save and refresh. The
-   checked-in definitions deliberately omit live connections. Never commit
-   the workspace's resolved definitions to Git without a separate review.
-3. Attach `OutfitterLakehouse` as the default Lakehouse in `OutfitterMetrics`.
-   Run the notebook and compare its metrics with the README. It writes one
-   row per metric to `outfitter_metrics`, whose `metric_value` is a count or
-   integer cents as indicated by `metric`.
-4. In Dev, create a semantic model over `outfitter_metrics` and a pipeline
-   that runs all three dataflows, then the notebook on success, then the
-   semantic model refresh on notebook success. Run it and confirm all
+2. In each Gen2 dataflow, use a Lakehouse connection authorized for Dev and
+   set the destination to its table in `OutfitterLakehouse`, with **replace**
+   semantics. Save and refresh, then confirm all three tables exist. The
+   checked-in definitions omit live connections and destination IDs. Keep
+   those changes in Dev; don't commit the resolved definitions back to Git.
+   Reapply the bindings if a Git update replaces a dataflow definition.
+3. Run `OutfitterMetrics` after the three dataflows finish. It locates
+   `OutfitterLakehouse` in the current workspace without a default Lakehouse
+   attachment. It writes one row per metric to `outfitter_metrics` and
+   returns the saved values to callers as JSON. Compare them with the README.
+4. In Dev, create the `OutfitterAnalytics` Direct Lake semantic model over
+   `outfitter_metrics`. Configure `OutfitterRefresh` to run all three
+   dataflows, run the notebook only after all three succeed, and then
+   refresh the model on notebook success. Run the pipeline and confirm all
    activities succeeded and all three model values match the README.
 
 Pipeline execution connections and the model definition's live bindings are

@@ -62,6 +62,10 @@ disabled placeholders; this file alone does not provision or deploy anything.
    all three domain tables and `outfitter_metrics`; the ontology exposes three
    independent entity types with their real string keys. No cross-domain
    relationships are invented. Neither model contains copied external data.
+   After Git import, apply the complete ontology definition through its
+   `updateDefinition` endpoint and read it back. A successful Git sync can
+   create the ontology scaffold without retaining all its entities and backing
+   tables; item existence or an updated workspace head is not sufficient.
 5. Bind and run `OutfitterRefresh`. Its three dataflows start independently;
    each domain notebook requires its own dataflow's success. `ComputeMetrics`
    requires all domain notebooks, and `RefreshAnalytics` requires metrics

@@ -1,0 +1,38 @@
+name: CI - Version classification
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: version-classification-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  classification:
+    name: Version classification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the test merge
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Validate the data version label using trusted base policy
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git cat-file -e "$BASE:scripts/release/data-versions.cjs" 2>/dev/null; then
+            git show "$BASE:scripts/release/data-versions.cjs" > "$RUNNER_TEMP/data-versions.cjs"
+            node "$RUNNER_TEMP/data-versions.cjs" classify
+          elif git diff --quiet "$BASE" "$GITHUB_SHA" -- data/fabric; then
+            echo 'Version policy bootstrap: no Fabric definitions changed.'
+          else
+            echo 'Merge the version-policy bootstrap without Fabric definition changes first.' >&2
+            exit 1
+          fi

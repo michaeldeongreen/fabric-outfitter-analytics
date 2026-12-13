@@ -1,0 +1,25 @@
+name: CI - Validate Fabric definitions
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out source revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Check repository definitions and release policy
+        run: node --test
+      - name: Fabric validation placeholder
+        run: echo 'Fabric validation is not implemented. No Fabric calls were made.'

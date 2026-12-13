@@ -1,0 +1,19 @@
+name: CI - Fabric definitions
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/fabric/**'
+      - 'tests/**'
+      - '.github/workflows/*-fabric*.yml'
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Fabric definitions
+    uses: ./.github/workflows/ci-fabric-reusable.yml

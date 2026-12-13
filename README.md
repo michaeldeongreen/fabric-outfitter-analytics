@@ -17,8 +17,8 @@ items. See [Dev setup](docs/dev-setup.md) for private Lakehouse bindings and
 the pipeline and semantic-model bootstrap definitions in `data/bootstrap`.
 
 `main` is the release branch. CI uses no cloud credentials. A merged PR that
-changes `data/fabric` and has exactly one of `major`, `minor`, or `patch`
-is eligible for a `data-v*` tag, starting at `data-v0.1.0`. The tagger verifies
-the commit reported by GitHub is on `main`; direct pushes aren't release
-paths. From `main`, manually dispatch **Package Fabric release** with the tag
-and its full commit SHA to produce a source archive. It never deploys.
+changes `data/fabric` needs exactly one `major`, `minor`, or `patch` label.
+The release workflow verifies merge history and creates a `data-v*` tag,
+starting at `data-v0.1.0`. The Fabric package workflow verifies the tag and
+commit, then packages the source. Validation and deployment remain
+placeholders; no Fabric deployment is enabled.

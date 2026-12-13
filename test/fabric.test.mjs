@@ -113,3 +113,18 @@ test('pipeline renderer requires separate runtime Notebook and model-refresh con
   assert.equal(activities.find(({ name }) => name === 'RefreshAnalytics').externalReferences.connection,
     bindings['22222222-2222-4222-8222-222222222222']);
 });
+
+test('model renderer replaces the nonsecret Dev defaults before another target is imported', () => {
+  const folder = 'OutfitterAnalytics.SemanticModel';
+  const workspace = '60606060-6060-4060-8060-606060606060';
+  const lakehouse = '70707070-7070-4070-8070-707070707070';
+  const bindings = {
+    '4e0cd57d-6b72-4c10-95fa-0bc052405022': workspace,
+    '881333ea-e30b-46a3-a46b-7e04d796fa98': lakehouse,
+  };
+  const rendered = renderFabric(folder, bindings);
+  const part = rendered.definition.parts.find(({ path }) => path === 'definition/expressions.tmdl');
+  const expression = Buffer.from(part.payload, 'base64').toString('utf8');
+  assert.ok(expression.includes(`/${workspace}/${lakehouse}`));
+  assert.throws(() => renderFabric(folder, {}), /Missing target binding/);
+});

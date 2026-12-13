@@ -12,8 +12,12 @@ model, ontology, variable library, three domain notebooks and pipeline.
 synthetic domain schemas without accessing Fabric.
 
 Source definitions contain logical IDs and a zero workspace ID, not live tenant
-configuration. Pipeline connection references are omitted for Git import and
-injected by the renderer. Before execution, render the
+credentials. The Direct Lake model and ontology default to the new Outfitter Dev
+workspace/Lakehouse IDs. These nonsecret demo IDs are required for a valid
+initial Direct Lake import: zero IDs or workspace/item names cannot be used,
+and an invalid imported model can fail before a later definition update can
+repair its source. Pipeline connection references are omitted for Git import
+and injected by the renderer. Before execution, render the
 target's library, model, ontology and pipeline with:
 
 ```powershell
@@ -23,6 +27,9 @@ node scripts\render-fabric.mjs OutfitterConfig.VariableLibrary C:\private\bindin
 The private JSON file maps source UUIDs to real target UUIDs. Map the zero UUID
 to the target workspace, the Lakehouse logical ID from its `.platform` to the
 target Lakehouse, and every pipeline item logical ID to that target's item ID.
+Also map the two Dev IDs in `definition/expressions.tmdl` to the target workspace
+and Lakehouse. For another environment, render its model before the initial
+import; don't import the Dev-bound model and assume a later rebind will work.
 Map `11111111-1111-4111-8111-111111111111` to the Notebook/WorkspaceIdentity
 connection and `22222222-2222-4222-8222-222222222222` to the separate
 PowerBIDatasets/WorkspaceIdentity connection. The renderer rejects unresolved,

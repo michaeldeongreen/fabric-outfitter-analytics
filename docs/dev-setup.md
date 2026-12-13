@@ -17,14 +17,32 @@
    `OutfitterLakehouse` in the current workspace without a default Lakehouse
    attachment. It writes one row per metric to `outfitter_metrics` and
    returns the saved values to callers as JSON. Compare them with the README.
-4. In Dev, create the `OutfitterAnalytics` Direct Lake semantic model over
-   `outfitter_metrics` and leave **Keep your Direct Lake data up to date**
-   enabled in its refresh settings. Configure `OutfitterRefresh` to run all
-   three dataflows, then run the notebook only after all three succeed.
-   The model detects the Delta update independently; pipeline success does
-   not mean the model has already picked up the new data. Once it does,
-   compare the three model values with the README.
+4. Create `OutfitterRefresh` and `OutfitterAnalytics` from the bootstrap
+   definitions described below. Leave **Keep your Direct Lake data up to date**
+   enabled in the model's refresh settings. The model detects the Delta update
+   independently; pipeline success does not mean the model has already picked
+   up the new data. Once it does, compare the three model values with the README.
 
-Pipeline execution connections and the model definition's live bindings are
-workspace setup, not source artifacts in this scaffold. Test is not a
-deployment target. Do not sync an existing workload to this repository.
+## Pipeline and model bootstrap
+
+Their portable source definitions are in `data/bootstrap`, outside the
+Fabric-synced directory because their workspace and connection bindings must
+be supplied per environment. They are not created by Git sync.
+
+After syncing the five Fabric items and configuring the dataflow destinations,
+set the following environment variables to the target IDs, not credentials:
+`FABRIC_WORKSPACE_ID`, `FABRIC_LAKEHOUSE_ID`, `FABRIC_RESERVATIONS_ID`,
+`FABRIC_GEAR_SALES_ID`, `FABRIC_MAINTENANCE_ID`, `FABRIC_NOTEBOOK_ID`, and
+`FABRIC_NOTEBOOK_CONNECTION_ID`. The notebook connection must be authorized
+to execute in the target workspace.
+
+`node scripts/render-bootstrap.mjs pipeline` produces a Create Data Pipeline
+request body, and `node scripts/render-bootstrap.mjs model` produces a Create
+Semantic Model request body. Post them to the respective Fabric REST create
+endpoints in that workspace using an authorized caller. These commands do not
+call Fabric or store credentials. Do not create duplicates if an item already
+exists; reconcile it deliberately instead. Run the pipeline, then verify the
+model can query the resulting `outfitter_metrics` table.
+
+Test is not a deployment target. Do not sync an existing workload to this
+repository without first reviewing its contents and recovery.

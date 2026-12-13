@@ -1,0 +1,28 @@
+table outfitter_metrics
+	lineageTag: a607e254-d905-439c-9a51-c17b01ade419
+	sourceLineageTag: [dbo].[outfitter_metrics]
+
+	column metric
+		dataType: string
+		lineageTag: c8bb113d-109f-4134-b3ee-995d9c68d899
+		sourceLineageTag: metric
+		summarizeBy: none
+		sourceColumn: metric
+
+		annotation SummarizationSetBy = Automatic
+
+	column metric_value
+		dataType: int64
+		formatString: 0
+		lineageTag: c87f326b-f050-4865-b81b-eecd70683e5f
+		sourceLineageTag: metric_value
+		summarizeBy: sum
+		sourceColumn: metric_value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition outfitter_metrics = entity
+		mode: directLake
+		source
+			entityName: outfitter_metrics
+			expressionSource: 'DirectLake - OneLake'

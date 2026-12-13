@@ -1,0 +1,21 @@
+# Optional library bindings for a reviewed, standard fabric-cicd publisher.
+# The current workflows do not deploy. The local renderer handles all item IDs.
+key_value_replace:
+  - find_key: $.variables[?(@.name=="WorkspaceId")].value
+    replace_value:
+      Dev: "$workspace.$id"
+      Test: "$workspace.$id"
+    item_type: VariableLibrary
+    item_name: OutfitterConfig
+  - find_key: $.variableOverrides[?(@.name=="WorkspaceId")].value
+    replace_value:
+      Dev: "$workspace.$id"
+      Test: "$workspace.$id"
+    item_type: VariableLibrary
+    item_name: OutfitterConfig
+  - find_key: $.variables[?(@.name=="LakehouseId")].value
+    replace_value:
+      Dev: "$items.Lakehouse.OutfitterLakehouse.$id"
+      Test: "$items.Lakehouse.OutfitterLakehouse.$id"
+    item_type: VariableLibrary
+    item_name: OutfitterConfig

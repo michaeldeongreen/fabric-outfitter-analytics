@@ -1,0 +1,207 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "name": "RefreshReservations",
+        "type": "RefreshDataflow",
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "dependsOn": [],
+        "typeProperties": {
+          "dataflowType": "DataflowFabric",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "dataflowId": "3e2d8445-4874-4deb-8d25-5792e184ca08",
+          "notifyOption": "NoNotification"
+        }
+      },
+      {
+        "name": "RefreshGearSales",
+        "type": "RefreshDataflow",
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "dependsOn": [],
+        "typeProperties": {
+          "dataflowType": "DataflowFabric",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "dataflowId": "ca15e896-3650-4dff-b3d8-52ced537f1a7",
+          "notifyOption": "NoNotification"
+        }
+      },
+      {
+        "name": "RefreshEquipmentMaintenance",
+        "type": "RefreshDataflow",
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "dependsOn": [],
+        "typeProperties": {
+          "dataflowType": "DataflowFabric",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "dataflowId": "d4056818-80b9-4a94-bf87-ef9651e9798c",
+          "notifyOption": "NoNotification"
+        }
+      },
+      {
+        "name": "ReadReservations",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "dependsOn": [
+          {
+            "activity": "RefreshReservations",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "notebookId": "5bcbcb68-dacf-4c62-9a4a-99e04514b92d"
+        },
+        "externalReferences": {
+          "connection": "11111111-1111-4111-8111-111111111111"
+        }
+      },
+      {
+        "name": "ReadGearSales",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "dependsOn": [
+          {
+            "activity": "RefreshGearSales",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "notebookId": "85e758ca-44e1-4bbe-a384-ef32d40aecf8"
+        },
+        "externalReferences": {
+          "connection": "11111111-1111-4111-8111-111111111111"
+        }
+      },
+      {
+        "name": "ReadEquipmentMaintenance",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "dependsOn": [
+          {
+            "activity": "RefreshEquipmentMaintenance",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "notebookId": "438c498c-6e62-456f-bcdf-51f99c1b34b3"
+        },
+        "externalReferences": {
+          "connection": "11111111-1111-4111-8111-111111111111"
+        }
+      },
+      {
+        "name": "ComputeMetrics",
+        "type": "TridentNotebook",
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "dependsOn": [
+          {
+            "activity": "ReadReservations",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "ReadGearSales",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "ReadEquipmentMaintenance",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "notebookId": "88691058-dbfd-449c-b234-df00de3b05ea"
+        },
+        "externalReferences": {
+          "connection": "11111111-1111-4111-8111-111111111111"
+        }
+      },
+      {
+        "name": "RefreshAnalytics",
+        "type": "PBISemanticModelRefresh",
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "dependsOn": [
+          {
+            "activity": "ComputeMetrics",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "method": "POST",
+          "groupId": "00000000-0000-0000-0000-000000000000",
+          "datasetId": "fb2335e7-ec2e-40a3-a3b6-dce69c643b56",
+          "commitMode": "Transactional",
+          "waitOnCompletion": true,
+          "operationType": "SemanticModelRefresh",
+          "timeout": "00:10:00"
+        },
+        "externalReferences": {
+          "connection": "22222222-2222-4222-8222-222222222222"
+        }
+      }
+    ]
+  }
+}

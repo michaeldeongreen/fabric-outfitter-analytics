@@ -1,0 +1,18 @@
+table outfitter_metrics
+	sourceLineageTag: [dbo].[outfitter_metrics]
+
+	column metric
+		dataType: string
+		summarizeBy: none
+		sourceColumn: metric
+
+	column metric_value
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: metric_value
+
+	partition outfitter_metrics = entity
+		mode: directLake
+		source
+			entityName: outfitter_metrics
+			expressionSource: 'OutfitterLake'

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Ontology",
+    "displayName": "OutfitterOntology"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ba34799d-6d3c-472c-b360-b9b4f2d5a35c"
+  }
+}

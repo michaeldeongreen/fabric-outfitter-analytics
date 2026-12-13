@@ -1,0 +1,21 @@
+entity EquipmentMaintenance
+	backingTable: equipment_maintenance
+	keyProperty: work_order
+
+	property work_order
+		dataType: string
+
+		backingConfiguration
+			valueColumn: equipment_maintenance.work_order
+
+	property status
+		dataType: string
+
+		backingConfiguration
+			valueColumn: equipment_maintenance.status
+
+	property cost_cents
+		dataType: double
+
+		backingConfiguration
+			valueColumn: equipment_maintenance.cost_cents

@@ -1,0 +1,27 @@
+entity GearSales
+	backingTable: gear_sales
+	keyProperty: line_id
+
+	property line_id
+		dataType: string
+
+		backingConfiguration
+			valueColumn: gear_sales.line_id
+
+	property gear
+		dataType: string
+
+		backingConfiguration
+			valueColumn: gear_sales.gear
+
+	property units
+		dataType: double
+
+		backingConfiguration
+			valueColumn: gear_sales.units
+
+	property unit_price_cents
+		dataType: double
+
+		backingConfiguration
+			valueColumn: gear_sales.unit_price_cents

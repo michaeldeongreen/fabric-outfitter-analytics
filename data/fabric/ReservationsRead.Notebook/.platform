@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "ReservationsRead"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5bcbcb68-dacf-4c62-9a4a-99e04514b92d"
+  }
+}

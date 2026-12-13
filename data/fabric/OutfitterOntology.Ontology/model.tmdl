@@ -1,0 +1,11 @@
+model Model
+
+ref table reservations
+ref table gear_sales
+ref table equipment_maintenance
+
+ref entity Reservations
+ref entity GearSales
+ref entity EquipmentMaintenance
+
+ref namespace default

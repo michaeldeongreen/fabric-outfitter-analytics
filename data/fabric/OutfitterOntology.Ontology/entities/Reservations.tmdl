@@ -1,0 +1,21 @@
+entity Reservations
+	backingTable: reservations
+	keyProperty: booking_id
+
+	property booking_id
+		dataType: string
+
+		backingConfiguration
+			valueColumn: reservations.booking_id
+
+	property equipment
+		dataType: string
+
+		backingConfiguration
+			valueColumn: reservations.equipment
+
+	property status
+		dataType: string
+
+		backingConfiguration
+			valueColumn: reservations.status

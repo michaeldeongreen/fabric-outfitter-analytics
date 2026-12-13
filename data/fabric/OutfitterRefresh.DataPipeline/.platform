@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "OutfitterRefresh"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "dc48fa58-3e73-45d7-957f-8b5dc6fb4a92"
+  }
+}

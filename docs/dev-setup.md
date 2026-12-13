@@ -1,48 +1,83 @@
 # Configure Dev
 
-1. Use a capacity-backed Dev workspace. If repurposing a populated workspace,
-   verify recovery of the current items and data and review the impact of
-   replacing them before disconnecting its existing Git integration. Follow
-   [Fabric Git integration](https://learn.microsoft.com/en-us/fabric/cicd/git-integration/git-get-started)
-   to connect GitHub, `develop`, and `/data/fabric`. Initialize from Git only
-   after approving any replacement; never initialize from workspace content.
-   Store the repo-scoped credential in Fabric, not in Actions.
-2. In each Gen2 dataflow, use a Lakehouse connection authorized for Dev and
-   set the destination to its table in `OutfitterLakehouse`, with **replace**
-   semantics. Save and refresh, then confirm all three tables exist. The
-   checked-in definitions omit live connections and destination IDs. Keep
-   those changes in Dev; don't commit the resolved definitions back to Git.
-   Reapply the bindings if a Git update replaces a dataflow definition.
-3. Run `OutfitterMetrics` after the three dataflows finish. It locates
-   `OutfitterLakehouse` in the current workspace without a default Lakehouse
-   attachment. It writes one row per metric to `outfitter_metrics` and
-   returns the saved values to callers as JSON. Compare them with the README.
-4. Create `OutfitterRefresh` and `OutfitterAnalytics` from the bootstrap
-   definitions described below. Leave **Keep your Direct Lake data up to date**
-   enabled in the model's refresh settings. The model detects the Delta update
-   independently; pipeline success does not mean the model has already picked
-   up the new data. Once it does, compare the three model values with the README.
+Use a capacity-backed workspace and connect GitHub, `develop`, and `/data/fabric`.
+Review recovery and the update preview before replacing existing items.
+Initialize from Git, never from an unrelated workspace's content.
 
-## Pipeline and model bootstrap
+## Tracked items and target bindings
 
-Their portable source definitions are in `data/bootstrap`, outside the
-Fabric-synced directory because their workspace and connection bindings must
-be supplied per environment. They are not created by Git sync.
+Every application item is tracked under `data/fabric`, including the semantic
+model, ontology, variable library, three domain notebooks and pipeline.
+`scripts/build-fabric-definitions.mjs` regenerates those definitions from the
+synthetic domain schemas without accessing Fabric.
 
-After syncing the five Fabric items and configuring the dataflow destinations,
-set the following environment variables to the target IDs, not credentials:
-`FABRIC_WORKSPACE_ID`, `FABRIC_LAKEHOUSE_ID`, `FABRIC_RESERVATIONS_ID`,
-`FABRIC_GEAR_SALES_ID`, `FABRIC_MAINTENANCE_ID`, `FABRIC_NOTEBOOK_ID`, and
-`FABRIC_NOTEBOOK_CONNECTION_ID`. The notebook connection must be authorized
-to execute in the target workspace.
+Source definitions contain logical IDs, a zero workspace ID, and two sentinel
+connection IDs, not live tenant configuration. Before execution, render the
+target's library, model, ontology and pipeline with:
 
-`node scripts/render-bootstrap.mjs pipeline` produces a Create Data Pipeline
-request body, and `node scripts/render-bootstrap.mjs model` produces a Create
-Semantic Model request body. Post them to the respective Fabric REST create
-endpoints in that workspace using an authorized caller. These commands do not
-call Fabric or store credentials. Do not create duplicates if an item already
-exists; reconcile it deliberately instead. Run the pipeline, then verify the
-model can query the resulting `outfitter_metrics` table.
+```powershell
+node scripts\render-fabric.mjs OutfitterConfig.VariableLibrary C:\private\bindings.json
+```
 
-Test is not a deployment target. Do not sync an existing workload to this
-repository without first reviewing its contents and recovery.
+The private JSON file maps source UUIDs to real target UUIDs. Map the zero UUID
+to the target workspace, the Lakehouse logical ID from its `.platform` to the
+target Lakehouse, and every pipeline item logical ID to that target's item ID.
+Map `11111111-1111-4111-8111-111111111111` to the Notebook/WorkspaceIdentity
+connection and `22222222-2222-4222-8222-222222222222` to the separate
+PowerBIDatasets/WorkspaceIdentity connection. The renderer rejects unresolved,
+invalid or zero bindings. It preserves each item's `.platform` identity.
+Post the resulting definition to the appropriate Fabric create/update endpoint;
+check long-running operations and read back the definition. Do not duplicate
+an existing item. Keep the bindings file and rendered definitions out of Git.
+
+`parameter.yml` describes the library substitutions for a future reviewed
+standard fabric-cicd publisher. Current workflow deployment steps remain
+disabled placeholders; this file alone does not provision or deploy anything.
+
+## Runtime setup
+
+1. Give the organizational account used by Gen2 Lakehouse destinations
+   Contributor access. Give the workspace's own identity Contributor for
+   Notebook/model-refresh activities. These identities are separate from the
+   GitHub deployment identity. Preserve the approved human Admin and existing
+   connection-admin ownership grants.
+2. Bind each Gen2 destination to its table in `OutfitterLakehouse`, with replace
+   semantics and the existing organizational-account connection. Preserve OAuth
+   credentials; do not substitute a new service principal. Source dataflows
+   deliberately omit live connection and destination IDs.
+3. Configure `OutfitterConfig` default values for the target workspace/Lakehouse.
+   The `Test` value set is a deployment template, not authorization to run
+   against Dev's Lakehouse. Bind both variables to Test before activating it.
+   The three domain notebooks read the library and assert three rows, nonnull
+   unique keys and the exact acceptance metric. They fail on any mismatch.
+4. Bind the model and ontology to the same target Lakehouse. The model exposes
+   all three domain tables and `outfitter_metrics`; the ontology exposes three
+   independent entity types with their real string keys. No cross-domain
+   relationships are invented. Neither model contains copied external data.
+5. Bind and run `OutfitterRefresh`. Its three dataflows start independently;
+   each domain notebook requires its own dataflow's success. `ComputeMetrics`
+   requires all domain notebooks, and `RefreshAnalytics` requires metrics
+   success and waits for transactional model-refresh completion.
+
+## Acceptance and repeat runs
+
+Confirm all eight activities succeed. Each domain notebook must return
+`rows: 3`; their metrics are 2, 11350 and 9500 respectively. Query
+`OutfitterAnalytics` with DAX: domain row counts must each be three,
+confirmed bookings two, line-sales cents 11350 and completed-maintenance cents
+9500. Confirm its saved metrics table matches. Repeating the pipeline must
+replace input data, not append duplicate rows.
+
+Read the ontology definition back to verify its three keyed entities, backing
+columns and actual Lakehouse binding. Its backing rows are the same Delta rows
+validated by the notebooks and semantic model. Ontology's interactive preview
+and agent consumption are distinct surfaces, not implied by pipeline success.
+
+Dev must have the current `develop` workspace head and no remote conflicts.
+Target-specific runtime definitions remain workspace modifications; don't
+commit resolved bindings back into the public repository. Reapply them after
+Git updates that replace those definitions. Main promotion uses the existing
+required pull-request approval; never bypass it to claim parity.
+
+Test is intentionally an empty, identity-and-permissions-only workspace.
+Resume capacity before execution and pause it after verification when requested.

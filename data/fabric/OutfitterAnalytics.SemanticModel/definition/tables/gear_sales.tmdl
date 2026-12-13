@@ -1,0 +1,28 @@
+table gear_sales
+	sourceLineageTag: [dbo].[gear_sales]
+
+	column line_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: line_id
+
+	column gear
+		dataType: string
+		summarizeBy: none
+		sourceColumn: gear
+
+	column units
+		dataType: double
+		summarizeBy: none
+		sourceColumn: units
+
+	column unit_price_cents
+		dataType: double
+		summarizeBy: none
+		sourceColumn: unit_price_cents
+
+	partition gear_sales = entity
+		mode: directLake
+		source
+			entityName: gear_sales
+			expressionSource: 'OutfitterLake'

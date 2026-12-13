@@ -7,29 +7,47 @@ const root = new URL('../data/fabric/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const json = (path) => JSON.parse(read(path));
 
-function fixture(item, query) {
-  const folder = `${item}.Dataflow`;
-  const metadata = json(`${folder}/queryMetadata.json`);
-  assert.equal(metadata.queriesMetadata[query].queryName, query);
-  assert.equal(metadata.connections, undefined);
-  const mashup = read(`${folder}/mashup.pq`);
-  const pattern = new RegExp(`^section Section1;\\s+shared ${query} =\\s+#table\\(\\s+type table \\[[^\\]]+\\],\\s+\\{([\\s\\S]+)\\}\\s+\\);\\s*$`);
-  const match = mashup.match(pattern);
-  assert.ok(match, `Expected an inline fixture for ${query}`);
-  return JSON.parse(`[${match[1].replaceAll('{', '[').replaceAll('}', ']')}]`);
+function fixture(table) {
+  const sql = readFileSync(new URL('../data/sql/seed.sql', import.meta.url), 'utf8');
+  const match = sql.match(new RegExp(`INSERT INTO dbo\\.${table} \\([^;]+?\\) VALUES\\s*([\\s\\S]+?);`));
+  assert.ok(match, `Expected SQL seed rows for ${table}`);
+  return [...match[1].matchAll(/\(([^()]*)\)/g)].map(([, row]) =>
+    [...row.matchAll(/'([^']*)'|(\d+)/g)].map(([, text, number]) => text ?? Number(number)));
 }
 
 test('synthetic fixture data yields the stated acceptance metrics', () => {
-  assert.equal(fixture('Reservations', 'reservations').filter(([, , status]) => status === 'confirmed').length, 2);
-  assert.equal(fixture('GearSales', 'gear_sales').reduce((sum, [, , units, cents]) => sum + units * cents, 0), 11350);
-  assert.equal(fixture('EquipmentMaintenance', 'equipment_maintenance').filter(([, status]) => status === 'completed').reduce((sum, [, , cents]) => sum + cents, 0), 9500);
+  const reservations = fixture('reservations');
+  const sales = fixture('gear_sales');
+  const maintenance = fixture('equipment_maintenance');
+  assert.deepEqual([reservations.length, sales.length, maintenance.length], [3, 3, 3]);
+  assert.equal(reservations.filter(([, , status]) => status === 'confirmed').length, 2);
+  assert.equal(sales.reduce((sum, [, , units, cents]) => sum + units * cents, 0), 11350);
+  assert.equal(maintenance.filter(([, status]) => status === 'completed').reduce((sum, [, , cents]) => sum + cents, 0), 9500);
+});
+
+test('dataflows bind Azure SQL sources separately from Lakehouse destinations', () => {
+  for (const [item, table] of [['Reservations', 'reservations'], ['GearSales', 'gear_sales'], ['EquipmentMaintenance', 'equipment_maintenance']]) {
+    const folder = `${item}.Dataflow`;
+    const metadata = json(`${folder}/queryMetadata.json`);
+    const source = metadata.connections.find(({ kind }) => kind === 'SQL');
+    const destination = metadata.connections.find(({ kind }) => kind === 'Lakehouse');
+    const mashup = read(`${folder}/mashup.pq`);
+    assert.equal(metadata.queriesMetadata[table].queryName, table);
+    assert.ok(source && destination);
+    const [server, database] = source.path.split(';');
+    assert.ok(mashup.includes(`Sql.Database("${server}", "${database}")`));
+    assert.ok(mashup.includes(`Schema = "dbo", Item = "${table}"`));
+    assert.ok(mashup.includes('Lakehouse.Contents('));
+    assert.ok(!mashup.includes('#table('));
+    assert.notEqual(JSON.parse(source.connectionId).DatasourceId, JSON.parse(destination.connectionId).DatasourceId);
+  }
 });
 
 test('Fabric items have distinct, valid logical IDs and matching folders', () => {
   const ids = new Set();
   for (const folder of readdirSync(root)) {
     if (!folder.includes('.')) continue;
-    if (folder === 'parameter.yml') continue;
+    if (folder === 'parameter.yml' || folder === 'deployment-config.yml') continue;
     const { metadata: { type, displayName }, config: { logicalId } } = json(`${folder}/.platform`);
     assert.equal(folder, `${displayName}.${type}`);
     assert.match(logicalId, /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);

@@ -1,7 +1,13 @@
 {
   "formatVersion": "202502",
+  "computeEngineSettings": { "allowFastCopy": false },
   "name": "GearSales",
   "queriesMetadata": {
-    "gear_sales": {"queryId": "0a004482-cc26-47fa-a6a7-0acc6718b536", "queryName": "gear_sales", "loadEnabled": true}
-  }
+    "gear_sales": { "queryId": "0a004482-cc26-47fa-a6a7-0acc6718b536", "queryName": "gear_sales" },
+    "gear_sales_DataDestination": { "queryId": "2763222f-0ff2-40b3-82a2-7a3c72f4b78e", "queryName": "gear_sales_DataDestination", "isHidden": true, "loadEnabled": false }
+  },
+  "connections": [
+    { "path": "Lakehouse", "kind": "Lakehouse", "connectionId": "{\"ClusterId\":\"ebd81ad8-1622-4b68-88a4-7658cdc9ca6b\",\"DatasourceId\":\"5addab5e-bec1-4e72-883c-741b2cc971cd\"}" },
+    { "path": "sql-fabric-outfitter-wus3-b506.database.windows.net;sqldb-outfitter-dev", "kind": "SQL", "connectionId": "{\"ClusterId\":\"ebd81ad8-1622-4b68-88a4-7658cdc9ca6b\",\"DatasourceId\":\"56bb33d8-c6ad-46f0-99fe-dfd1be99957d\"}" }
+  ]
 }

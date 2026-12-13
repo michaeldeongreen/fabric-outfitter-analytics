@@ -29,3 +29,4 @@ jobs:
       source_commit: ${{ github.event_name == 'push' && github.sha || inputs.source_commit }}
     permissions:
       contents: read
+      id-token: write

@@ -18,10 +18,12 @@
    attachment. It writes one row per metric to `outfitter_metrics` and
    returns the saved values to callers as JSON. Compare them with the README.
 4. In Dev, create the `OutfitterAnalytics` Direct Lake semantic model over
-   `outfitter_metrics`. Configure `OutfitterRefresh` to run all three
-   dataflows, run the notebook only after all three succeed, and then
-   refresh the model on notebook success. Run the pipeline and confirm all
-   activities succeeded and all three model values match the README.
+   `outfitter_metrics` and leave **Keep your Direct Lake data up to date**
+   enabled in its refresh settings. Configure `OutfitterRefresh` to run all
+   three dataflows, then run the notebook only after all three succeed.
+   The model detects the Delta update independently; pipeline success does
+   not mean the model has already picked up the new data. Once it does,
+   compare the three model values with the README.
 
 Pipeline execution connections and the model definition's live bindings are
 workspace setup, not source artifacts in this scaffold. Test is not a

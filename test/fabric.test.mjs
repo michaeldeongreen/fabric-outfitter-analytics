@@ -76,7 +76,7 @@ test('pipeline validates each refresh and waits for transactional semantic refre
   assert.deepEqual(refresh.dependsOn, [{ activity: metrics.name, dependencyConditions: ['Succeeded'] }]);
   assert.equal(refresh.typeProperties.waitOnCompletion, true);
   assert.equal(refresh.typeProperties.commitMode, 'Transactional');
-  assert.notEqual(refresh.externalReferences.connection, metrics.externalReferences.connection);
+  assert.ok(activities.every(({ externalReferences }) => externalReferences === undefined));
 });
 
 test('target renderer binds source identities and refuses unresolved or zero targets', () => {
@@ -94,4 +94,22 @@ test('target renderer binds source identities and refuses unresolved or zero tar
   assert.throws(() => renderFabric(folder, {}), /Missing target binding/);
   assert.throws(() => renderFabric(folder, { ...bindings, [Object.keys(bindings)[0]]: Object.keys(bindings)[0] }), /Invalid target binding/);
   assert.throws(() => renderFabric('../', bindings), /Choose a tracked/);
+});
+
+test('pipeline renderer requires separate runtime Notebook and model-refresh connections', () => {
+  const folder = 'OutfitterRefresh.DataPipeline';
+  const source = read(`${folder}/pipeline-content.json`);
+  const bindings = Object.fromEntries([...source.matchAll(/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}/gi)]
+    .map(([id]) => [id, '30303030-3030-4030-8030-303030303030']));
+  assert.throws(() => renderFabric(folder, bindings), /Missing target binding for 11111111/);
+  bindings['11111111-1111-4111-8111-111111111111'] = '40404040-4040-4040-8040-404040404040';
+  assert.throws(() => renderFabric(folder, bindings), /Missing target binding for 22222222/);
+  bindings['22222222-2222-4222-8222-222222222222'] = '50505050-5050-4050-8050-505050505050';
+  const rendered = renderFabric(folder, bindings);
+  const part = rendered.definition.parts.find(({ path }) => path === 'pipeline-content.json');
+  const { properties: { activities } } = JSON.parse(Buffer.from(part.payload, 'base64'));
+  assert.equal(activities.find(({ name }) => name === 'ComputeMetrics').externalReferences.connection,
+    bindings['11111111-1111-4111-8111-111111111111']);
+  assert.equal(activities.find(({ name }) => name === 'RefreshAnalytics').externalReferences.connection,
+    bindings['22222222-2222-4222-8222-222222222222']);
 });

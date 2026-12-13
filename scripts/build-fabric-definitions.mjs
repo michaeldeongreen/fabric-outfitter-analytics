@@ -6,8 +6,6 @@ const root = fileURLToPath(new URL('../data/fabric/', import.meta.url));
 const workspace = '00000000-0000-0000-0000-000000000000';
 const lakehouse = 'c89e23e6-74d9-4d08-8a2c-f8a018c317c5';
 const model = 'fb2335e7-ec2e-40a3-a3b6-dce69c643b56';
-const notebookConnection = '11111111-1111-4111-8111-111111111111';
-const refreshConnection = '22222222-2222-4222-8222-222222222222';
 const domains = [
   {
     name: 'Reservations', table: 'reservations', key: 'booking_id',
@@ -119,7 +117,10 @@ notebookutils.notebook.exit(json.dumps({"table": "${domain.table}", "rows": rows
 }
 
 const semantic = platform('OutfitterAnalytics', 'SemanticModel', model);
-json(`${semantic}/definition.pbism`, { version: '4.2', settings: {} });
+json(`${semantic}/definition.pbism`, {
+  $schema: 'https://developer.microsoft.com/json-schemas/fabric/item/semanticModel/definitionProperties/1.0.0/schema.json',
+  version: '4.2', settings: {},
+});
 write(`${semantic}/definition/database.tmdl`, 'database\n\tcompatibilityLevel: 1606\n');
 write(`${semantic}/definition/model.tmdl`, `model Model
 \tculture: en-US
@@ -183,13 +184,11 @@ json(`${pipeline}/pipeline-content.json`, {
         name: `Read${domain.name}`, type: 'TridentNotebook', policy,
         dependsOn: [success(`Refresh${domain.name}`)],
         typeProperties: { workspaceId: workspace, notebookId: domain.notebook },
-        externalReferences: { connection: notebookConnection },
       })),
       {
         name: 'ComputeMetrics', type: 'TridentNotebook', policy,
         dependsOn: domains.map((domain) => success(`Read${domain.name}`)),
         typeProperties: { workspaceId: workspace, notebookId: '88691058-dbfd-449c-b234-df00de3b05ea' },
-        externalReferences: { connection: notebookConnection },
       },
       {
         name: 'RefreshAnalytics', type: 'PBISemanticModelRefresh', policy,
@@ -198,7 +197,6 @@ json(`${pipeline}/pipeline-content.json`, {
           method: 'POST', groupId: workspace, datasetId: model, commitMode: 'Transactional',
           waitOnCompletion: true, operationType: 'SemanticModelRefresh', timeout: '00:10:00',
         },
-        externalReferences: { connection: refreshConnection },
       },
     ],
   },

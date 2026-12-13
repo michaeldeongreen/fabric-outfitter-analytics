@@ -11,8 +11,9 @@ model, ontology, variable library, three domain notebooks and pipeline.
 `scripts/build-fabric-definitions.mjs` regenerates those definitions from the
 synthetic domain schemas without accessing Fabric.
 
-Source definitions contain logical IDs, a zero workspace ID, and two sentinel
-connection IDs, not live tenant configuration. Before execution, render the
+Source definitions contain logical IDs and a zero workspace ID, not live tenant
+configuration. Pipeline connection references are omitted for Git import and
+injected by the renderer. Before execution, render the
 target's library, model, ontology and pipeline with:
 
 ```powershell

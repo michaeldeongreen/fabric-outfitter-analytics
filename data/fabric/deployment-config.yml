@@ -1,0 +1,7 @@
+phases:
+  - name: foundations
+    item_types: [Lakehouse]
+  - name: workloads
+    item_types: [VariableLibrary, Dataflow, Notebook, SemanticModel, Ontology]
+  - name: pipelines
+    item_types: [DataPipeline]

@@ -1,0 +1,74 @@
+{
+  "connections": [
+    {
+      "name": "reservations-sql-source",
+      "type": "SQL",
+      "authentication": "WorkspaceIdentity",
+      "mode": "auto",
+      "idVariable": "FABRIC_RESERVATIONS_SQL_SOURCE_CONNECTION_ID",
+      "serverVariable": "FABRIC_SQL_SERVER",
+      "databaseVariable": "FABRIC_SQL_DATABASE",
+      "dataflow": "Reservations"
+    },
+    {
+      "name": "reservations-lakehouse-destination",
+      "type": "Lakehouse",
+      "authentication": "OAuth2",
+      "mode": "existing",
+      "idVariable": "FABRIC_RESERVATIONS_LAKEHOUSE_DESTINATION_CONNECTION_ID",
+      "dataflow": "Reservations"
+    },
+    {
+      "name": "gear-sales-sql-source",
+      "type": "SQL",
+      "authentication": "WorkspaceIdentity",
+      "mode": "auto",
+      "idVariable": "FABRIC_GEAR_SALES_SQL_SOURCE_CONNECTION_ID",
+      "serverVariable": "FABRIC_SQL_SERVER",
+      "databaseVariable": "FABRIC_SQL_DATABASE",
+      "dataflow": "GearSales"
+    },
+    {
+      "name": "gear-sales-lakehouse-destination",
+      "type": "Lakehouse",
+      "authentication": "OAuth2",
+      "mode": "existing",
+      "idVariable": "FABRIC_GEAR_SALES_LAKEHOUSE_DESTINATION_CONNECTION_ID",
+      "dataflow": "GearSales"
+    },
+    {
+      "name": "equipment-maintenance-sql-source",
+      "type": "SQL",
+      "authentication": "WorkspaceIdentity",
+      "mode": "auto",
+      "idVariable": "FABRIC_EQUIPMENT_MAINTENANCE_SQL_SOURCE_CONNECTION_ID",
+      "serverVariable": "FABRIC_SQL_SERVER",
+      "databaseVariable": "FABRIC_SQL_DATABASE",
+      "dataflow": "EquipmentMaintenance"
+    },
+    {
+      "name": "equipment-maintenance-lakehouse-destination",
+      "type": "Lakehouse",
+      "authentication": "OAuth2",
+      "mode": "existing",
+      "idVariable": "FABRIC_EQUIPMENT_MAINTENANCE_LAKEHOUSE_DESTINATION_CONNECTION_ID",
+      "dataflow": "EquipmentMaintenance"
+    },
+    {
+      "name": "pipeline-notebook",
+      "type": "Notebook",
+      "authentication": "WorkspaceIdentity",
+      "mode": "auto",
+      "idVariable": "FABRIC_PIPELINE_NOTEBOOK_CONNECTION_ID",
+      "activityType": "TridentNotebook"
+    },
+    {
+      "name": "semantic-model-refresh",
+      "type": "PowerBIDatasets",
+      "authentication": "WorkspaceIdentity",
+      "mode": "auto",
+      "idVariable": "FABRIC_SEMANTIC_MODEL_REFRESH_CONNECTION_ID",
+      "activityType": "PBISemanticModelRefresh"
+    }
+  ]
+}

@@ -1,7 +1,13 @@
 {
   "formatVersion": "202502",
+  "computeEngineSettings": { "allowFastCopy": false },
   "name": "Reservations",
   "queriesMetadata": {
-    "reservations": {"queryId": "9ecc3b84-6272-4d93-a7e2-f672a9cbee83", "queryName": "reservations", "loadEnabled": true}
-  }
+    "reservations": { "queryId": "9ecc3b84-6272-4d93-a7e2-f672a9cbee83", "queryName": "reservations" },
+    "reservations_DataDestination": { "queryId": "d63b857e-4e15-41b5-afc9-1f1ef7fa38a6", "queryName": "reservations_DataDestination", "isHidden": true, "loadEnabled": false }
+  },
+  "connections": [
+    { "path": "Lakehouse", "kind": "Lakehouse", "connectionId": "{\"ClusterId\":\"ebd81ad8-1622-4b68-88a4-7658cdc9ca6b\",\"DatasourceId\":\"8756a935-99a4-4dc6-b237-14a317bd4b69\"}" },
+    { "path": "sql-fabric-outfitter-wus3-b506.database.windows.net;sqldb-outfitter-dev", "kind": "SQL", "connectionId": "{\"ClusterId\":\"ebd81ad8-1622-4b68-88a4-7658cdc9ca6b\",\"DatasourceId\":\"193c28d6-d9b9-41a7-bca8-a34869f1e33a\"}" }
+  ]
 }

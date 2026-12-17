@@ -1,0 +1,10 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/valueSet/1.0.0/schema.json",
+  "name": "Test",
+  "variableOverrides": [
+    {
+      "name": "WorkspaceId",
+      "value": "142a14dd-a76d-4f82-9063-4b6206912be6"
+    }
+  ]
+}

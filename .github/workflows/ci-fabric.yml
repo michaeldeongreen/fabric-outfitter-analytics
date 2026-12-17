@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'data/fabric/**'
+      - 'scripts/fabric/**'
       - 'tests/**'
       - '.github/workflows/*-fabric*.yml'
   pull_request:

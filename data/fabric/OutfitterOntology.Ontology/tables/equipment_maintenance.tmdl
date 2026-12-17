@@ -1,0 +1,22 @@
+table equipment_maintenance
+
+	column work_order
+		dataType: string
+		summarizeBy: none
+		sourceColumn: work_order
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column cost_cents
+		dataType: double
+		summarizeBy: none
+		sourceColumn: cost_cents
+
+	partition equipment_maintenance = entity
+		mode: directLake
+		source
+			entityName: equipment_maintenance
+			expressionSource: 'OutfitterLake'

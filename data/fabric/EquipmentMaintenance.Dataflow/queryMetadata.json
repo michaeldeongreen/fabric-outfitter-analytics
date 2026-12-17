@@ -1,7 +1,13 @@
 {
   "formatVersion": "202502",
+  "computeEngineSettings": { "allowFastCopy": false },
   "name": "EquipmentMaintenance",
   "queriesMetadata": {
-    "equipment_maintenance": {"queryId": "26dd1777-9b93-4973-80d5-5cf0ff03eb82", "queryName": "equipment_maintenance", "loadEnabled": true}
-  }
+    "equipment_maintenance": { "queryId": "26dd1777-9b93-4973-80d5-5cf0ff03eb82", "queryName": "equipment_maintenance" },
+    "equipment_maintenance_DataDestination": { "queryId": "3e39e69b-ac2b-4b3a-9872-af03df17c593", "queryName": "equipment_maintenance_DataDestination", "isHidden": true, "loadEnabled": false }
+  },
+  "connections": [
+    { "path": "Lakehouse", "kind": "Lakehouse", "connectionId": "{\"ClusterId\":\"ebd81ad8-1622-4b68-88a4-7658cdc9ca6b\",\"DatasourceId\":\"50978227-7ff8-43f6-9331-6e38773e4bb4\"}" },
+    { "path": "sql-fabric-outfitter-wus3-b506.database.windows.net;sqldb-outfitter-dev", "kind": "SQL", "connectionId": "{\"ClusterId\":\"ebd81ad8-1622-4b68-88a4-7658cdc9ca6b\",\"DatasourceId\":\"fc273ffb-640b-4294-83c9-afad19288b75\"}" }
+  ]
 }

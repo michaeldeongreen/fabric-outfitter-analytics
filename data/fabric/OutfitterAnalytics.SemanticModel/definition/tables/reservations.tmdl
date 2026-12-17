@@ -1,0 +1,23 @@
+table reservations
+	sourceLineageTag: [dbo].[reservations]
+
+	column booking_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: booking_id
+
+	column equipment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: equipment
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	partition reservations = entity
+		mode: directLake
+		source
+			entityName: reservations
+			expressionSource: 'OutfitterLake'

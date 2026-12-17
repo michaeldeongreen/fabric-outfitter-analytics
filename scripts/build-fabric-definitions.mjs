@@ -6,6 +6,7 @@ const root = fileURLToPath(new URL('../data/fabric/', import.meta.url));
 const workspace = '00000000-0000-0000-0000-000000000000';
 const lakehouse = 'c89e23e6-74d9-4d08-8a2c-f8a018c317c5';
 const devWorkspace = '4e0cd57d-6b72-4c10-95fa-0bc052405022';
+const testWorkspace = '142a14dd-a76d-4f82-9063-4b6206912be6';
 const devLakehouse = '881333ea-e30b-46a3-a46b-7e04d796fa98';
 const model = 'fb2335e7-ec2e-40a3-a3b6-dce69c643b56';
 const domains = [
@@ -74,7 +75,7 @@ json(`${library}/settings.json`, {
 json(`${library}/valueSets/Test.json`, {
   $schema: 'https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/valueSet/1.0.0/schema.json',
   name: 'Test',
-  variableOverrides: [{ name: 'WorkspaceId', value: workspace }],
+  variableOverrides: [{ name: 'WorkspaceId', value: testWorkspace }],
 });
 
 for (const domain of domains) {

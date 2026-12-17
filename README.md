@@ -29,5 +29,6 @@ changes `data/fabric` needs exactly one `major`, `minor`, or `patch` label.
 The release workflow verifies merge history and creates a `data-v*` tag,
 starting at `data-v0.1.0`. The Fabric package workflow verifies the tag and
 commit, validates the configured publication scope offline, and packages the
-source. Fabric deployment remains disabled. See [Fabric release](docs/fabric-release.md)
-for approval and target-binding prerequisites.
+source. Test publication and optional Workspace Identity connection setup
+require explicit opt-in and environment approval. See [Fabric release](docs/fabric-release.md)
+for prerequisites and connection onboarding.

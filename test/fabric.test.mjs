@@ -45,9 +45,7 @@ test('dataflows bind Azure SQL sources separately from Lakehouse destinations', 
 
 test('Fabric items have distinct, valid logical IDs and matching folders', () => {
   const ids = new Set();
-  for (const folder of readdirSync(root)) {
-    if (!folder.includes('.')) continue;
-    if (folder === 'parameter.yml' || folder === 'deployment-config.yml') continue;
+  for (const { name: folder } of readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
     const { metadata: { type, displayName }, config: { logicalId } } = json(`${folder}/.platform`);
     assert.equal(folder, `${displayName}.${type}`);
     assert.match(logicalId, /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
@@ -104,6 +102,7 @@ test('target renderer binds source identities and refuses unresolved or zero tar
   const bindings = {
     '00000000-0000-0000-0000-000000000000': workspace,
     'c89e23e6-74d9-4d08-8a2c-f8a018c317c5': lakehouse,
+    '142a14dd-a76d-4f82-9063-4b6206912be6': '142a14dd-a76d-4f82-9063-4b6206912be6',
   };
   const rendered = renderFabric(folder, bindings);
   const part = rendered.definition.parts.find(({ path }) => path === 'variables.json');
@@ -112,6 +111,15 @@ test('target renderer binds source identities and refuses unresolved or zero tar
   assert.throws(() => renderFabric(folder, {}), /Missing target binding/);
   assert.throws(() => renderFabric(folder, { ...bindings, [Object.keys(bindings)[0]]: Object.keys(bindings)[0] }), /Invalid target binding/);
   assert.throws(() => renderFabric('../', bindings), /Choose a tracked/);
+});
+
+test('Test value set overrides the workspace without seeding a Dev Lakehouse ID', () => {
+  const folder = 'OutfitterConfig.VariableLibrary';
+  assert.deepEqual(json(`${folder}/settings.json`).valueSetsOrder, ['Test']);
+  assert.deepEqual(json(`${folder}/valueSets/Test.json`).variableOverrides, [{
+    name: 'WorkspaceId',
+    value: '142a14dd-a76d-4f82-9063-4b6206912be6',
+  }]);
 });
 
 test('pipeline renderer requires separate runtime Notebook and model-refresh connections', () => {

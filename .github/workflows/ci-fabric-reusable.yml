@@ -30,4 +30,4 @@ jobs:
       - name: Validate Fabric publication scope offline
         run: |
           python scripts/fabric/publisher.py
-          python -m unittest discover -s tests -p 'test_fabric_publisher.py'
+          python -m unittest discover -s tests -p 'test_fabric_*.py'

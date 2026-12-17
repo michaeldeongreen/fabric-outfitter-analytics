@@ -28,6 +28,8 @@ node scripts\render-fabric.mjs OutfitterConfig.VariableLibrary C:\private\bindin
 The private JSON file maps source UUIDs to real target UUIDs. Map the zero UUID
 to the target workspace, the Lakehouse logical ID from its `.platform` to the
 target Lakehouse, and every pipeline item logical ID to that target's item ID.
+When rendering the variable library for Dev, map the tracked Test workspace ID
+to itself to preserve the named Test value set.
 Also map the two Dev IDs in `definition/expressions.tmdl` to the target workspace
 and Lakehouse. For another environment, render its model before the initial
 import; don't import the Dev-bound model and assume a later rebind will work.
@@ -39,9 +41,9 @@ Post the resulting definition to the appropriate Fabric create/update endpoint;
 check long-running operations and read back the definition. Do not duplicate
 an existing item. Keep the bindings file and rendered definitions out of Git.
 
-`parameter.yml` describes the library substitutions for a future reviewed
-standard fabric-cicd publisher. Workflow deployment remains disabled; this file
-alone does not provision or deploy anything. See [Fabric release](fabric-release.md).
+`parameter.yml` configures native workspace and Lakehouse substitutions for
+the release publisher. It does not by itself provision or deploy anything.
+See [Fabric release](fabric-release.md).
 
 ## Runtime setup
 
@@ -64,10 +66,12 @@ alone does not provision or deploy anything. See [Fabric release](fabric-release
    the existing organizational-account OAuth connection. Preserve OAuth
    credentials; do not substitute a new service principal. Tracked definitions
    contain Dev bindings and must not be used unchanged in another workspace.
-   The publisher does not yet resolve these target bindings.
+   In Test, the approved release workflow can create supported Workspace
+   Identity connections; the three OAuth destinations must exist beforehand.
+   See [Fabric release](fabric-release.md#approval-and-first-deployment).
 4. Configure `OutfitterConfig` default values for the target workspace/Lakehouse.
-   The `Test` value set is a deployment template, not authorization to run
-   against Dev's Lakehouse. Bind both variables to Test before activating it.
+   The `Test` value set overrides the workspace and inherits the Lakehouse
+   default. Only activate it once the library's Lakehouse default is bound to Test.
    The three domain notebooks read the library and assert three rows, nonnull
    unique keys and the exact acceptance metric. They fail on any mismatch.
 5. Bind the model and ontology to the same target Lakehouse. The model exposes

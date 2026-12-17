@@ -1,21 +1,21 @@
-# Optional library bindings for a reviewed, standard fabric-cicd publisher.
-# The current workflows do not deploy. The local renderer handles all item IDs.
+# Native target bindings for the standard fabric-cicd publisher.
+find_replace:
+  - find_value: "4e0cd57d-6b72-4c10-95fa-0bc052405022"
+    replace_value:
+      _ALL_: "$workspace.$id"
+    item_type: ["Dataflow", "SemanticModel", "Ontology"]
+  - find_value: "881333ea-e30b-46a3-a46b-7e04d796fa98"
+    replace_value:
+      _ALL_: "$items.Lakehouse.OutfitterLakehouse.$id"
+    item_type: ["Dataflow", "SemanticModel", "Ontology"]
 key_value_replace:
   - find_key: $.variables[?(@.name=="WorkspaceId")].value
     replace_value:
-      Dev: "$workspace.$id"
-      Test: "$workspace.$id"
-    item_type: VariableLibrary
-    item_name: OutfitterConfig
-  - find_key: $.variableOverrides[?(@.name=="WorkspaceId")].value
-    replace_value:
-      Dev: "$workspace.$id"
-      Test: "$workspace.$id"
+      _ALL_: "$workspace.$id"
     item_type: VariableLibrary
     item_name: OutfitterConfig
   - find_key: $.variables[?(@.name=="LakehouseId")].value
     replace_value:
-      Dev: "$items.Lakehouse.OutfitterLakehouse.$id"
-      Test: "$items.Lakehouse.OutfitterLakehouse.$id"
+      _ALL_: "$items.Lakehouse.OutfitterLakehouse.$id"
     item_type: VariableLibrary
     item_name: OutfitterConfig
